@@ -47,7 +47,7 @@ async function checkAccount(username) {
       console.warn(`Room details unavailable for @${username}:`, error.message);
     }
 
-    const candidates = [room, room?.data, room?.data?.data, room?.roomInfo].filter(Boolean);
+    const candidates = [room?.liveRoom, room?.data?.liveRoom, room?.data, room?.roomInfo, room].filter(Boolean);
     const findValue = keys => {
       for (const obj of candidates) {
         for (const key of keys) {
