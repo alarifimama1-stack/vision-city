@@ -16,25 +16,30 @@ jobs:
   check-tiktok:
     runs-on: ubuntu-latest
     timeout-minutes: 4
-    defaults:
-      run:
-        working-directory: tiktok-worker
-    env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      CRON_SECRET: ${{ secrets.CRON_SECRET }}
-      TIKTOK_USERNAMES: "rl_w.85,abu09658"
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
       - name: Check required secrets
+        working-directory: tiktok-worker
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           test -n "$SUPABASE_URL" || (echo "::error::Missing GitHub Actions secret SUPABASE_URL" && exit 1)
           test -n "$CRON_SECRET" || (echo "::error::Missing GitHub Actions secret CRON_SECRET" && exit 1)
-      - name: Checkout repository
-        uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: tiktok-worker/package.json
       - name: Install dependencies
+        working-directory: tiktok-worker
         run: npm install --no-audit --no-fund
       - name: Check TikTok accounts
+        working-directory: tiktok-worker
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          TIKTOK_USERNAMES: "rl_w.85,abu09658"
         run: npm start
